@@ -131,6 +131,7 @@ jobs:
             FIT_OUT
             Workouts
             run_page/data.db
+            run_page/heartrate_cache.json.gz
             src/static/activities.json
             imported.json
           key: ${{ env.DATA_CACHE_PREFIX }}-${{ github.sha }}-${{ github.run_id }}
@@ -177,6 +178,13 @@ jobs:
         continue-on-error: true
         run: |
           python run_page/fetch_elevations.py ${{ secrets.STRAVA_CLIENT_ID }} ${{ secrets.STRAVA_CLIENT_SECRET }} ${{ secrets.STRAVA_CLIENT_REFRESH_TOKEN }}
+
+      # 抓取活动的逐点心率 stream（time/heartrate/moving），gzip 缓存进仓库供分析使用
+      # 首次要补全部历史活动，可能触发 Strava 限流；脚本会保存进度，下次运行继续补
+      - name: Fetch activity heart rates
+        continue-on-error: true
+        run: |
+          python run_page/fetch_heartrates.py ${{ secrets.STRAVA_CLIENT_ID }} ${{ secrets.STRAVA_CLIENT_SECRET }} ${{ secrets.STRAVA_CLIENT_REFRESH_TOKEN }}
 
       # Strava web sync: uses the strava_remember_token JWT (web endpoints) instead of the
       # OAuth2 API, for when the API application is inactive. --days controls lookback.

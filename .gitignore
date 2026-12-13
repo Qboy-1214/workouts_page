@@ -33,6 +33,7 @@ route.svg
 !pnpm-lock.yaml
 !run_page/geocode_cache.json
 !run_page/elevation_cache.json
+!run_page/heartrate_cache.json.gz
 
 # Local data and tokens
 *.pkl
