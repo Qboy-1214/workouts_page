@@ -15,6 +15,7 @@ import polyline from '@mapbox/polyline';
 //   gpx/all.zip              全部 GPS 轨迹 GPX 打包（由轨迹线生成，含插值时间戳）
 //   types/{slug}.json        按运动类型拆分的活动 JSON
 //   gpx/{slug}.zip           按运动类型拆分的 GPX 打包
+//   heartrate_cache.json.gz  逐点心率 stream 缓存（gzip，time/heartrate/moving）
 //   index.json               接口自描述清单（类型/数量/可用资源）
 function activitiesDataPlugin() {
   const slugify = (t: string) => t.toLowerCase().replace(/\s+/g, '-');
@@ -109,6 +110,23 @@ ${pts}
         ) as Record<string, number[]>;
       } catch {
         elevationCache = {};
+      }
+
+      // 逐点心率缓存（由 fetch_heartrates.py 在同步工作流中抓取并提交）
+      // 原样发布 gzip 文件，供分析工具直接下载；缓存不存在时跳过，不阻断构建
+      let heartrateCachePublished = false;
+      try {
+        const heartrateCache = fs.readFileSync(
+          path.resolve(__dirname, 'run_page/heartrate_cache.json.gz'),
+        );
+        this.emitFile({
+          type: 'asset',
+          fileName: 'data/heartrate_cache.json.gz',
+          source: heartrateCache,
+        });
+        heartrateCachePublished = true;
+      } catch {
+        heartrateCachePublished = false;
       }
 
       // CSV 版本：字段与页面「下载数据」按钮一致
@@ -364,6 +382,9 @@ ${pts}
               activities_all: 'data/activities.json',
               activities_csv: 'data/activities.csv',
               gpx_all: 'data/gpx/all.zip',
+              heartrate_cache: heartrateCachePublished
+                ? 'data/heartrate_cache.json.gz'
+                : null,
             },
             months: monthsIndex,
             types: typeIndex,
