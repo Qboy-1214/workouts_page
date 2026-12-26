@@ -7678,5 +7678,21 @@
 "elevation_gain": 5.0,
 "source": "strava",
 "streak": 1
+},
+{
+"run_id": 21468621940,
+"name": "\u7fbd\u6bdb\u7403 with\u5bb6\u957f",
+"distance": 206.0,
+"moving_time": "0:18:07",
+"type": "Badminton",
+"start_date": "2026-12-26 01:38:11+00:00",
+"start_date_local": "2026-12-26 09:38:11+00:00",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": 147.8,
+"average_speed": 0.19,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 1
 }
 ]
